@@ -20,8 +20,8 @@ AFuel::AFuel()
 
 	Body->CastShadow = false;
 
-	DirezioneX = FMath::RandRange(-1000.f, 1000.f);
-	DirezioneY = FMath::RandRange(-1000.f, 1000.f);
+//	DirezioneX = FMath::RandRange(-1000.f, 1000.f);
+//	DirezioneY = FMath::RandRange(-1000.f, 1000.f);
 
 }
 
@@ -30,7 +30,7 @@ void AFuel::BeginPlay()
 {
 	Super::BeginPlay();
 
-	auto Path = TEXT("/Game/Import/Croccantini.Croccantini");
+	auto Path = TEXT("/Game/Import/SM_PowerUp.SM_PowerUp");
 	auto MyMesh = Cast<UStaticMesh>(StaticLoadObject(UStaticMesh::StaticClass(), nullptr, Path));
 	Body->SetStaticMesh(MyMesh);
 	SetActorRotation(FRotator(0, -90.f, 90.f));
@@ -42,13 +42,20 @@ void AFuel::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
-	SetActorRelativeRotation(GetActorRotation() + FRotator(.0, 1, .0) * DeltaTime * 100.f);
+	//SetActorRelativeRotation(GetActorRotation() + FRotator(.0, 1, .0) * DeltaTime * 100.f);
 
-	FVector RandomDirection(DirezioneX, DirezioneY, 0.f);
+	SetActorRotation(GetActorRotation()+ RotDirection*DeltaTime);
 
-	RandomDirection.Normalize();
 
-	AddActorWorldOffset(RandomDirection * DeltaTime * 300.f);
+	SetActorLocation(GetActorLocation() + StartAngle.Vector() * 180 * DeltaTime);
+
+	StartAngle.Yaw += 45 * DeltaTime;
+
+	//FVector RandomDirection(DirezioneX, DirezioneY, 0.f);
+
+//	RandomDirection.Normalize();
+
+	//AddActorWorldOffset(RandomDirection * DeltaTime * 300.f);
 }
 
 void AFuel::Activate(FVector Posizione)
@@ -57,7 +64,13 @@ void AFuel::Activate(FVector Posizione)
 	Body->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
 	Body->SetHiddenInGame(false);
 	MyGM->InUseFuel.AddUnique(this);
-	GetWorld()->GetTimerManager().SetTimer(FtimerHandleRespawn, this, &AFuel::DeActivate, 4.f, false);
+	GetWorld()->GetTimerManager().SetTimer(FtimerHandleRespawn, this, &AFuel::DeActivate, 8.f, false);
+
+	StartAngle   = FRotator(0, FMath::RandRange(0, 360), 0);
+	RotDirection = FRotator(0,FMath::RandRange(0, 360),0);
+
+	SetActorRotation(FRotator(FMath::RandRange(0, 360), FMath::RandRange(0, 360), FMath::RandRange(0, 360)));
+
 }
 
 void AFuel::DeActivate()

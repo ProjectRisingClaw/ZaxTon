@@ -35,8 +35,11 @@ public:
 	AZaxMode* MyGM{ nullptr };
 
 
-	float DirezioneX;
-	float DirezioneY;
+	FRotator StartAngle;
+	FRotator RotDirection;
+
+	//float DirezioneX;
+	//float DirezioneY;
 
 	virtual void Activate(FVector Posizione);
 	virtual void DeActivate();
