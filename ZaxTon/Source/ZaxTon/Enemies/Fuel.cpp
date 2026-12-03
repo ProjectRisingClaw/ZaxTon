@@ -30,11 +30,11 @@ void AFuel::BeginPlay()
 {
 	Super::BeginPlay();
 
-	auto Path = TEXT("/Game/Import/SM_PowerUp.SM_PowerUp");
+	auto Path = TEXT("/Game/Meshes/Items/SM_PowerUp.SM_PowerUp");
 	auto MyMesh = Cast<UStaticMesh>(StaticLoadObject(UStaticMesh::StaticClass(), nullptr, Path));
 	Body->SetStaticMesh(MyMesh);
-	SetActorRotation(FRotator(0, -90.f, 90.f));
-	SetActorScale3D(FVector(0.6f));
+	//SetActorRotation(FRotator(0, -90.f, 90.f));
+	SetActorScale3D(FVector(0.5f));
 }
 
 // Called every frame
