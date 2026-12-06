@@ -13,7 +13,9 @@
 #include "ZaxTon/Player/PCamera.h"
 #include "EngineUtils.h"
 #include "ZaxTon/ZaxTon.h"
+#include "ZaxTon/ZaxInstance.h"
 
+//#include "ZaxTon/ZaxAssetManager.h"
 
 AEBullet::AEBullet()
 {
@@ -39,13 +41,37 @@ AEBullet::AEBullet()
 	VfxComp->SetupAttachment(Collision);
 
 
-	auto Path = TEXT("/Game/DataTables/BPEnemyBulletTable.BPEnemyBulletTable");
-	MyDT = LoadObject<UDataTable>(nullptr, Path); // recupero la DT tramite Path
 
 
 }
 
-// 
+void AEBullet::PostInitializeComponents()
+{
+	Super::PostInitializeComponents();
+
+
+
+
+	//auto Path = TEXT("/Game/DataTables/BPEnemyBulletTable.BPEnemyBulletTable");
+	//MyDT = LoadObject<UDataTable>(nullptr, Path); // recupero la DT tramite Path
+
+	
+	if (!MyDT)
+	{
+		MyDT = Cast<UZaxInstance>(GetGameInstance())->EnemyBulletTable;
+		//MyDT = UZaxAssetManager::Get()->LoadAsset<UDataTable>(UZaxAssetManager::DTEnemyBulletPath);
+	}
+
+	if (!MyDT)
+	{
+		UE_LOG(LogTemp, Error, TEXT("[ABaseFoe] DataTable nemici NON caricata (asset mancante nel pak?)"));
+		return;
+	}
+
+
+}
+
+
 void AEBullet::Activate(FVector SpawnLocation, FRotator SpawnRotation, FName AttackType)
 {
 
@@ -54,9 +80,14 @@ void AEBullet::Activate(FVector SpawnLocation, FRotator SpawnRotation, FName Att
 //	UE_LOG(LogTemp,Error,TEXT("proiettile attivato = %s") , *AttackType.ToString())
 
 	// attack type qui è il nome proiettile
-	FBulletTableRaw* MyRow{ MyDT->FindRow<FBulletTableRaw>(AttackType,TEXT("Context")) };
+
 
 	substate = 0; // reset di sotto stato 
+
+
+	//TObjectPtr <FBulletTableRaw> MyRow;
+
+	FBulletTableRaw* MyRow{ MyDT->FindRow<FBulletTableRaw>(AttackType,TEXT("Context")) };
 
 	if (MyRow) // ad ogni activate carico dati dalla tabella
 	{

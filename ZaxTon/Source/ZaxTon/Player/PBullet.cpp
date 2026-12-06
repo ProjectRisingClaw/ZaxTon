@@ -13,6 +13,8 @@
 #include "NiagaraSystem.h"
 #include "Kismet/KismetMathLibrary.h"
 #include "ZaxTon/ZaxTon.h"
+//#include "ZaxTon/ZaxAssetManager.h"
+#include "ZaxTon/ZaxInstance.h"
 
 // Sets default values
 APBullet::APBullet()
@@ -33,8 +35,7 @@ APBullet::APBullet()
 	VfxComp = CreateDefaultSubobject<UNiagaraComponent>(TEXT("VfxComp"));
 	VfxComp->SetupAttachment(Collision);
 
-	auto Path = TEXT("/Game/DataTables/BPPlayerBulletTable");
-	MyDT = LoadObject<UDataTable>(nullptr, Path); // recupero la DT tramite Path
+
 
 	/*
 	//memorizzo in una variabile il path dell'asset
@@ -54,6 +55,34 @@ APBullet::APBullet()
 	*/
 
 }
+
+void APBullet::PostInitializeComponents()
+{
+	Super::PostInitializeComponents();
+
+
+	//auto Path = TEXT("/Game/DataTables/BPPlayerBulletTable");
+	//MyDT = LoadObject<UDataTable>(nullptr, Path); // recupero la DT tramite Path
+
+
+	if (!MyDT)
+	{
+		//MyDT = UZaxAssetManager::Get()->LoadAsset<UDataTable>(UZaxAssetManager::DTPlayerBulletPath);
+
+		MyDT = Cast<UZaxInstance>(GetGameInstance())->PlayerBulletTable;
+	}
+
+	if (!MyDT)
+	{
+		UE_LOG(LogTemp, Error, TEXT("[APlayerBullet] DataTable proiettili NON caricata (asset mancante nel pak?)"));
+		return;
+	}
+
+
+
+}
+
+
 
 // 
 void APBullet::Activate(FVector SpawnLocation, FRotator SpawnRotation, FName AttackType)
@@ -187,7 +216,7 @@ void APBullet::HitEnemy(UPrimitiveComponent* OverlappedComponent, AActor* OtherA
 }
 
 
-ABaseFoe* APBullet::GetRandomActiveEnemy()
+TObjectPtr <ABaseFoe> APBullet::GetRandomActiveEnemy()
 {
 	int8 Size{ int8(MyGM->InUse.Num()) };
 
@@ -200,7 +229,7 @@ ABaseFoe* APBullet::GetRandomActiveEnemy()
 }
 
 
-ABaseFoe* APBullet::GetCloseActiveEnemy()
+TObjectPtr <ABaseFoe> APBullet::GetCloseActiveEnemy()
 {
 
 	ABaseFoe* TargetOut  { nullptr };
@@ -219,6 +248,8 @@ ABaseFoe* APBullet::GetCloseActiveEnemy()
 
 	return TargetOut;
 }
+
+
 
 
 void APBullet::UpdateLoc(float DeltaTime)

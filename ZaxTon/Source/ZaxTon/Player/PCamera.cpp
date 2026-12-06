@@ -23,7 +23,7 @@ void APCamera::EndOverlap(UPrimitiveComponent* OverlappedComponent, AActor* Othe
 
 	FTimerHandle DestroyTime;
 
-	GetWorldTimerManager().SetTimer(DestroyTime, OutFoe, &ABaseFoe::CanDeactivate, 0.1);
+	GetWorldTimerManager().SetTimer(DestroyTime, OutFoe, &ABaseFoe::CanDeactivate, 0.1f);
 	//OutFoe->CanDeactivate();
 
 }

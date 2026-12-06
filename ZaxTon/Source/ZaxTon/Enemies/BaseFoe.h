@@ -22,20 +22,20 @@ class ZAXTON_API ABaseFoe : public AActor
 	// avere il componente, è solo il contenitore
 	// componente static mesh
 	UPROPERTY(VisibleAnyWhere)
-	UStaticMeshComponent* Body{ nullptr };
+	TObjectPtr <UStaticMeshComponent> Body{ nullptr };
 	//UStaticMeshComponent* Body = nullptr;
 
-	USphereComponent* Collision{ nullptr };
+	TObjectPtr <USphereComponent> Collision{ nullptr };
 	
-	UNiagaraSystem* ExplosionEffect;
+	TObjectPtr <UNiagaraSystem> ExplosionEffect;
 
 	float Vel{ 300.f };
 
 	// puntatore alla Data Table da cui prelevare le informazioni
-	UDataTable* MyDT{ nullptr };
+	TObjectPtr <UDataTable> MyDT{ nullptr };
 
 	// puntatore dove memorizzare un riferimento alla camera in gioco
-	APCamera* MyCamera{ nullptr };
+	TObjectPtr <APCamera> MyCamera{ nullptr };
 
 	EWaveMode  WaveMode{ EWaveMode::EWM_Straight };
 
@@ -81,10 +81,11 @@ class ZAXTON_API ABaseFoe : public AActor
 	// Vita dei nemici
 	uint8 HitPoint{ 1 };
 
-	UMaterial* HitMaterial{ nullptr };
-	UMaterial* StandardMaterial{ nullptr };
+	TObjectPtr <UMaterial>HitMaterial{ nullptr };
+	TObjectPtr <UMaterial> StandardMaterial{ nullptr };
 
-	UMaterialInstanceDynamic* HitDynamic{ nullptr };
+	TObjectPtr <UMaterialInstanceDynamic> HitDynamic{ nullptr };
+
 	FTimerHandle TempTimer;
 
 	void ResetMaterial();
@@ -92,14 +93,14 @@ class ZAXTON_API ABaseFoe : public AActor
 	float ContLum{ 1.f };
 
 	// memorizzo in questo pointer l'ultimo proiettile sparato
-	AEBullet* LastBullet{ nullptr };
+	TObjectPtr <AEBullet> LastBullet{ nullptr };
 
 	int BaseScore;
 public:	
 
 	FORCEINLINE void SetCustom3(float NewVal) { Customf3 = NewVal; };
 
-	AZaxMode* MyGM{ nullptr };
+	TObjectPtr <AZaxMode> MyGM{ nullptr };
 
 	// Sets default values for this actor's properties
 	ABaseFoe();
@@ -120,6 +121,11 @@ public:
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
+
+	// Caricamento cook-safe dei dati dalla DataTable (dopo il preload del GameInstance)
+	virtual void PostInitializeComponents() override;
+
+
 
 public:	
 	

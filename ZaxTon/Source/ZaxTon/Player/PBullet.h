@@ -19,20 +19,17 @@ class ZAXTON_API APBullet : public AActor
 	
 
 	// collisione effettiva per il proiettile (root)
-	USphereComponent*     Collision{ nullptr };
-
+	TObjectPtr <USphereComponent>     Collision{ nullptr };	
 	// eventuale mesh statica per grafica del proiettile
-	UStaticMeshComponent* Body{ nullptr };
-
+	TObjectPtr <UStaticMeshComponent> Body{ nullptr };
 	// effetto persistente del proiettile
-	UNiagaraComponent*    VfxComp{ nullptr };
+	TObjectPtr <UNiagaraComponent>    VfxComp{ nullptr };
 
-
-	UNiagaraSystem*       NSImpact{ nullptr };
+	TObjectPtr <UNiagaraSystem>       NSImpact{ nullptr };
 
 	float Vel{ 3500.f };
 
-	UDataTable* MyDT{ nullptr }; // Data Table da cui prendere i dati del proiettile
+	TObjectPtr <UDataTable> MyDT{ nullptr }; // Data Table da cui prendere i dati del proiettile
 
 	// se vero attivo opzione di inseguimento avversario
 	bool      bFollow{ false };
@@ -65,7 +62,7 @@ public:
 	void DeActivate();
 
 
-	AZaxMode* MyGM{ nullptr };// riferimento al game mode
+	TObjectPtr <AZaxMode> MyGM{ nullptr };// riferimento al game mode
 
 protected:
 	// Called when the game starts or when spawned
@@ -74,9 +71,12 @@ protected:
 	UFUNCTION() // forzato per ogni funzione di cui fare bind
 	void HitEnemy(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
 
-	ABaseFoe* GetRandomActiveEnemy();
+	TObjectPtr <ABaseFoe> GetRandomActiveEnemy();
 
-	ABaseFoe* GetCloseActiveEnemy();
+	TObjectPtr <ABaseFoe> GetCloseActiveEnemy();
+
+	// Caricamento cook-safe dei dati dalla DataTable (dopo il preload del GameInstance)
+	virtual void PostInitializeComponents() override;
 
 public:	
 	// Called every frame

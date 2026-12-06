@@ -18,13 +18,13 @@ class ZAXTON_API AEBullet : public AActor
 {
 	GENERATED_BODY()
 	
-	USphereComponent* Collision{ nullptr };
+	TObjectPtr <USphereComponent> Collision{ nullptr };
 
-	UStaticMeshComponent* Body{ nullptr };
+	TObjectPtr <UStaticMeshComponent> Body{ nullptr };
 
 	float Vel{ 3500.f };
 
-	UDataTable* MyDT{ nullptr }; // Data Table da cui prendere i dati del proiettile
+	TObjectPtr <UDataTable> MyDT{ nullptr }; // Data Table da cui prendere i dati del proiettile
 
 	EBulletKind BulletKind{ EBulletKind::EBK_Normal } ;
 
@@ -32,10 +32,7 @@ class ZAXTON_API AEBullet : public AActor
 
 	uint8 Number;
 
-	UNiagaraComponent* VfxComp{ nullptr };
-
-
-
+	TObjectPtr <UNiagaraComponent> VfxComp{ nullptr };
 
 	float Wait{ 5.f }; // quando un proiettile deve stare fermo per un pò in una certa posizione
 
@@ -43,7 +40,8 @@ class ZAXTON_API AEBullet : public AActor
 	
 	uint8 substate{ 0 }; // eventuale sotto stato per proiettili che richiedono più fasi
 
-	APCamera* MyCamera;
+	TObjectPtr <APCamera> MyCamera;
+
 
 public:
 
@@ -64,11 +62,14 @@ public:
 	// quando ri messo da parte nella pool
 	void DeActivate();
 
-	AZaxMode* MyGM{ nullptr };
+	TObjectPtr <AZaxMode> MyGM{ nullptr };
 
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
+
+	// Caricamento cook-safe dei dati dalla DataTable (dopo il preload del GameInstance)
+	virtual void PostInitializeComponents() override;
 
 public:
 	// Called every frame

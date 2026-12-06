@@ -11,6 +11,7 @@
 #include "EngineUtils.h"
 #include "EBullet.h"
 #include "ZaxTon/ZaxTon.h"
+#include "ZaxTon/ZaxInstance.h" 
 
 // Sets default values
 ABaseFoe::ABaseFoe()
@@ -31,14 +32,44 @@ ABaseFoe::ABaseFoe()
 	Body->SetupAttachment(Collision);
 
 	// path della DataTable  per i nemici
-	auto Path = TEXT("/Game/DataTables/BPEnemyTable");
+	//auto Path = TEXT("/Game/DataTables/BPEnemyTable");
 
-	MyDT =  LoadObject<UDataTable>(nullptr, Path) ; // recupero la DT tramite Path
+	//MyDT =  LoadObject<UDataTable>(nullptr, Path) ; // recupero la DT tramite Path
 	// vado a trovare la riga che mi interessa sulla DT
+
+		// NB: NON si carica la DataTable nel costruttore!
+		// Il CDO viene costruito prima che i pak degli asset siano montati e, nella
+		// build impacchettata, LoadObject qui restituisce sempre null
+		// (=> riga vuota => mesh assente => "oggetti che non ci sono").
+		// Il caricamento avviene in PostInitializeComponents, dopo il preload
+		// fatto da UZaxInstance: l'asset manager restituisce l'asset gia' residente.
+}
+
+void ABaseFoe::PostInitializeComponents()
+{
+	Super::PostInitializeComponents();
+
+	if (!MyDT)
+	{
+		//MyDT = UZaxAssetManager::Get()->LoadAsset<UDataTable>(UZaxAssetManager::DTEnemyPath);
+
+
+		MyDT = Cast<UZaxInstance>(GetGameInstance())->EnemyTable;
+	}
+
+	if (!MyDT)
+	{
+		UE_LOG(LogTemp, Error, TEXT("[ABaseFoe] DataTable nemici NON caricata (asset mancante nel pak?)"));
+		return;
+	}
+
+	// vado a trovare la riga che mi interessa sulla DT (default "Striker")
+
+
 	FEnemyTableRaw* MyRow{ MyDT->FindRow<FEnemyTableRaw>(FName("Striker"),TEXT("Context")) };
 
 	// path dell'asset
-	if (MyRow->Mesh)
+	if (MyRow && MyRow->Mesh)
 	{
 		Collision->SetSphereRadius(MyRow->CollisionRadius);
 		Collision->SetHiddenInGame(!SHOW_COLLISION);
