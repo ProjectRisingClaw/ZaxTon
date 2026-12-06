@@ -15,14 +15,15 @@ class ZAXTON_API APCamera : public AActor
 	GENERATED_BODY()
 	
 
-	UStaticMeshComponent* Body{ nullptr };
+	UPROPERTY(VisibleAnyWhere, Category = "Camera")
+	TObjectPtr <UStaticMeshComponent> Body{ nullptr };
 
 	UPROPERTY(VisibleAnyWhere, Category = "Camera")
-	UCameraComponent* Camera{ nullptr };
+	TObjectPtr <UCameraComponent> Camera{ nullptr };
 
 
 	UPROPERTY(VisibleAnywhere)
-	class UBoxComponent* TriggerBox{ nullptr };
+	TObjectPtr <class UBoxComponent> TriggerBox{ nullptr };
 
 	UPROPERTY(EditAnyWhere)
 	float Vel{ 100.f };

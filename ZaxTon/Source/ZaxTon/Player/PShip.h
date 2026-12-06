@@ -20,29 +20,33 @@ class ZAXTON_API APShip : public APawn
 	GENERATED_BODY()
 
 	UPROPERTY(VisibleAnyWhere)
-	USphereComponent* Collision{ nullptr };
+	TObjectPtr <USphereComponent> Collision{ nullptr };
 
 	// puntatori vuoti per i componenti da aggiungere
 	// un solo putatore creato non vuol dire
 	// avere il componente, è solo il contenitore
 	// componente static mesh
 	UPROPERTY(VisibleAnyWhere)
-	UStaticMeshComponent*    Body{ nullptr };
+	TObjectPtr <UStaticMeshComponent>    Body{ nullptr };
 	//UStaticMeshComponent* Body = nullptr;
 
 	UPROPERTY(VisibleAnyWhere)
-	UStaticMeshComponent* ShieldMesh{ nullptr };
-	UMaterial* ShieldMaterial{ nullptr };
-	UMaterialInstanceDynamic* ShieldDynamic{ nullptr };
+	TObjectPtr <UStaticMeshComponent> ShieldMesh{ nullptr };
 
-	UNiagaraSystem* ExplosionEffect{ nullptr };
+	UPROPERTY()
+	TObjectPtr <UMaterial> ShieldMaterial{ nullptr };
+	UPROPERTY()
+	TObjectPtr <UMaterialInstanceDynamic> ShieldDynamic{ nullptr };
+	UPROPERTY()
+	TObjectPtr <UNiagaraSystem> ExplosionEffect{ nullptr };
 	
 	//Fase morto
-	bool DPhase{ false };
+	bool  DPhase{ false };
 
 	float MyRoll{ 0 };
 
-	UDataTable* MyDT{ nullptr };
+	UPROPERTY()
+	TObjectPtr <UDataTable> MyDT{ nullptr };
 
 	// funzioni gestione movimento
 	void  MoveForward(float Input);
@@ -128,11 +132,11 @@ public:
 	//vome camera. Se l'offset è 0 0 0 significa che la nave è nella stessa posizione della camera
 	FVector CamOffset{ 0,0,0 };
 
-	AZaxMode* MyGM{ nullptr };
+	TObjectPtr <AZaxMode> MyGM { nullptr };
 
 	// puntatore per memorizzare riferimento all'oggetto usato
 	//come punto di vista 
-	APCamera* MyCamera;
+	TObjectPtr <APCamera> MyCamera;
 
 protected:
 	// Called when the game starts or when spawned
