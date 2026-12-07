@@ -25,21 +25,31 @@ public:
     virtual void Tick(float DeltaTime) override;
 
 	// gestione di pool per spawn proiettili
-	TArray<ABaseFoe*> Available; // Nemici disponibili
-	TArray<ABaseFoe*> InUse;     // Nemici correntemente in uso
+
+    UPROPERTY()
+	TArray<TObjectPtr<ABaseFoe>> Available; // Nemici disponibili
+    UPROPERTY()
+	TArray<TObjectPtr<ABaseFoe>> InUse;     // Nemici correntemente in uso
 
 	//virtual void StartPlay() override;
 	// array per actor con Niagaracomponent.
-	TArray<AExplosion*> AvailableEffects;
+    UPROPERTY()
+	TArray< TObjectPtr<AExplosion>> AvailableEffects;
 
-    TArray<AFuel*> InUseFuel;
-    TArray<AFuel*> AvailableFuel;
+    UPROPERTY()
+    TArray<TObjectPtr<AFuel>> InUseFuel;
 
+    UPROPERTY()
+    TArray<TObjectPtr<AFuel>> AvailableFuel;
 
-    TArray<AEBullet*> AvailableEBullet; // proiettili disponibili per i nemici
-    TArray<AEBullet*> InUseEBullet;     // proiettili dei nemici in uso
+    UPROPERTY()
+    TArray<TObjectPtr<AEBullet>> AvailableEBullet; // proiettili disponibili per i nemici
+
+    UPROPERTY()
+    TArray<TObjectPtr<AEBullet>> InUseEBullet;     // proiettili dei nemici in uso
 
     // LookupTable sin
+   // UPROPERTY()
     const FFloat16 sinLUT[256] = {
     0.000000f, 0.024541f, 0.049068f, 0.073565f, 0.098017f, 0.122411f, 0.146730f, 0.170962f,
     0.195090f, 0.219101f, 0.242980f, 0.266713f, 0.290285f, 0.313682f, 0.336890f, 0.359895f,
@@ -75,7 +85,8 @@ public:
     -0.195090f, -0.170962f, -0.146730f, -0.122411f, -0.098017f, -0.073565f, -0.049068f, -0.024541f
     };
 
-    APCamera* MyCamera;
+    UPROPERTY()
+    TObjectPtr <APCamera> MyCamera;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
     int PlayerScore{ 0 };
@@ -83,7 +94,9 @@ public:
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
     int MultiplyScore{ 1 };
 
-    int MaxMultiplyScore{ 10 };
+    UPROPERTY()
+    int   MaxMultiplyScore{ 10 };
 
+    UPROPERTY()
     float TimerMultiply{ 0.f };
 };

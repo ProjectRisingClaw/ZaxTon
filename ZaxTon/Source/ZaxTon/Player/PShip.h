@@ -84,17 +84,17 @@ class ZAXTON_API APShip : public APawn
 
 	float FireTime{ 0.f }; // variabile counter , in sostituzione di un eventuale timer di unreal
 
-	int  numVit{ 3 };
-	int  sec{ 0 };
-	bool invs{ true };
-	bool death{ false };
+	int   numVit{ 3 };
+	int   sec{ 0 };
+	bool  invs{ true };
+	bool  death{ false };
 
 	float PosizioneZ{ 0.f };
 
 	float PowerUp{ 0.f };
 	float PowerMax{ 10.f };
 
-	bool ShieldAnim{ false };
+	bool  ShieldAnim{ false };
 	float OpacityShield{ 0.f };
 
 	//FTimerHandle FireHandle; // nel caso in cui io desideri usare un timer per il fire rate
@@ -107,8 +107,10 @@ public:
 	UFUNCTION(BlueprintPure)
 	float GetPowerPercent(){ return (PowerUp / PowerMax); };
 
+
 	UFUNCTION(BlueprintPure)
 	FLinearColor GetBarColor();
+
 
 	UFUNCTION()
 	void OverlapShield(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
@@ -118,12 +120,14 @@ public:
 	//UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Stats")
 	 // valore necessario per attacco speciale
 
-
 	// Sets default values for this pawn's properties
 	APShip();
 
 	// gestione di pool per spawn proiettili
+	UPROPERTY()
 	TArray<TObjectPtr<APBullet>> Available; // proiettili disponibili
+
+	UPROPERTY()
 	TArray<TObjectPtr<APBullet>> InUse;     //proiettili correntemente in uso
 	//TObjectPtr<APBullet>
 	//TPtr
@@ -132,10 +136,12 @@ public:
 	//vome camera. Se l'offset è 0 0 0 significa che la nave è nella stessa posizione della camera
 	FVector CamOffset{ 0,0,0 };
 
+	UPROPERTY()
 	TObjectPtr <AZaxMode> MyGM { nullptr };
 
 	// puntatore per memorizzare riferimento all'oggetto usato
 	//come punto di vista 
+	UPROPERTY()
 	TObjectPtr <APCamera> MyCamera;
 
 protected:

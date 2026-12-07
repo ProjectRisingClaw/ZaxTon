@@ -27,7 +27,7 @@ void UZaxAssetManager::RegisterInstance()
 
 void UZaxAssetManager::UnregisterInstance()
 {
-    CachedAssets.Empty();
+    //CachedAssets.Empty();
     if (GZaxAssetManager == this)
     {
         GZaxAssetManager = nullptr;
@@ -35,6 +35,7 @@ void UZaxAssetManager::UnregisterInstance()
     }
 }
 
+/*
 UObject* UZaxAssetManager::LoadAssetInternal(const FSoftObjectPath& InPath)
 {
     if (!InPath.IsValid())
@@ -47,6 +48,50 @@ UObject* UZaxAssetManager::LoadAssetInternal(const FSoftObjectPath& InPath)
     if (const TObjectPtr<UObject>* Found = CachedAssets.Find(InPath))
     {
         if (IsValid(*Found)) return *Found;
+    }
+
+    UObject* Loaded = nullptr;
+
+    // 2) prova caricamento sincrono tramite lo streamable manager.
+    //    E' il percorso supportato sia in editor sia nella build impacchettata
+    //    (asset dentro i .pak). LoadObject/StaticLoadObject invece nell packaged
+    //    falliscono silenziosamente se l'oggetto non era gia' referenziato/cooked.
+    FStreamableManager& Streamable = UAssetManager::GetStreamableManager();
+    Loaded = Streamable.LoadSynchronous(InPath, false);   //bManageActiveHandle
+
+    // 3) fallback: oggetto gia' residente (editor / asset di sistema come
+    //    /Engine/BasicShapes/Sphere che non passano dal cook)
+    if (!Loaded)
+    {
+        Loaded = InPath.ResolveObject();
+    }
+    if (!Loaded)
+    {
+        Loaded = StaticLoadObject(UObject::StaticClass(), nullptr, *InPath.ToString());
+    }
+
+    if (!Loaded)
+    {
+        // Errore visibile e immediato: in packaged questo e' il caso classico di
+        // asset non cucinato (Directory To Cook / Always Cook mancante).
+        UE_LOG(LogTemp, Error,
+            TEXT("[ZaxAssetManager] IMPOSSIBILE CARICARE '%s' - verificare che la cartella sia nelle ")
+            TEXT("DirectoriesToAlwaysCook e/o l'asset in AdditionalNonUFS/AlwaysCookPackages"),
+            *InPath.ToString());
+        return nullptr;
+    }
+
+    CachedAssets.Add(InPath, Loaded);
+    return Loaded;
+}
+*/
+
+UObject* UZaxAssetManager::LoadAssetInternal(const FSoftObjectPath& InPath)
+{
+    if (!InPath.IsValid())
+    {
+        UE_LOG(LogTemp, Error, TEXT("[ZaxAssetManager] path non valido: %s"), *InPath.ToString());
+        return nullptr;
     }
 
     UObject* Loaded = nullptr;
@@ -80,9 +125,10 @@ UObject* UZaxAssetManager::LoadAssetInternal(const FSoftObjectPath& InPath)
         return nullptr;
     }
 
-    CachedAssets.Add(InPath, Loaded);
     return Loaded;
 }
+
+
 
 void UZaxAssetManager::ValidateDataTables()
 {

@@ -108,11 +108,14 @@ bool ABaseFoe::Hitted(uint8 PlayerDamage)
 	//UE_LOG(LogTemp, Error, TEXT("Damage: %i"), PlayerDamage);
 	//UE_LOG(LogTemp, Error, TEXT("Vita: %i"), HitPoint);
 
-	if (HitPoint > 200) HitPoint = 0;
+	if (HitPoint > 200) HitPoint = 0; // utilizzando interi ad 8 bit se si scende sotto zero si va a 256
 
 	if (HitPoint >= 1)
 	{
 	    // Creo qui l'istanza dinamica di un materiale, partendo da un materiale statico
+
+		//UE_LOG(LogTemp, Error, TEXT("Material Hit = %s"), *HitMaterial.GetName());
+
 		HitDynamic = Body->CreateDynamicMaterialInstance(0,HitMaterial);
 		ContLum = 1.f;
 		HitDynamic->SetScalarParameterValue("Luminosita", ContLum);
@@ -122,10 +125,9 @@ bool ABaseFoe::Hitted(uint8 PlayerDamage)
 		GetWorldTimerManager().SetTimer(TempTimer, this, &ABaseFoe::ResetMaterial, 0.1f);
 
 		// Calcola la vita del nemico - il danno dei proiettili del giocatore
-		
+		return false;
 	}
-
-	if (HitPoint <= 0)
+	else if (HitPoint <= 0)
 	{
 		SpawnDieEffect(); // effetto particellare esplosione
 		DeActivate();     // rimuovo nemico
@@ -142,6 +144,8 @@ bool ABaseFoe::Hitted(uint8 PlayerDamage)
 	else return false;
 }
 
+
+// chiamato dal game mode per aggiornare la posizione con un solo tick
 void ABaseFoe::UpdateLoc(float DeltaTime)
 {
 	switch (WaveMode)
@@ -153,10 +157,11 @@ void ABaseFoe::UpdateLoc(float DeltaTime)
 	case EWaveMode::EWM_Spin:     WaveSpin(DeltaTime);     break;
 	}
 
+	// se l'hit timer è attivo aumento luminosità 
 	if (GetWorldTimerManager().IsTimerActive(TempTimer)){
 		ContLum += DeltaTime * 300;
 		HitDynamic->SetScalarParameterValue("Luminosita", ContLum);
-		//UE_LOG(LogTemp, Error, TEXT("ContLum: %f"), ContLum);
+		UE_LOG(LogTemp, Error, TEXT("ContLum: %f"), ContLum);
 	}
 }
 
@@ -507,16 +512,20 @@ void ABaseFoe::Activate(FVector SpawnLocation, FRotator SpawnRotation, FName New
 	SubState = 0; // se serve gestire dei sotto stati, azzero l'indice dello switch interno 
 	// carico dati dalla DT
 	FEnemyTableRaw* MyRow{ MyDT->FindRow<FEnemyTableRaw>(NewType,TEXT("Context")) };
+
 	if (MyRow)
 	{
 		Body->SetStaticMesh(MyRow->Mesh);     // copio valore della mesh da DT
-		ExplosionEffect =   MyRow->ExplosionFX; // copio valore VFX da Data table;
-		WaveMode        =   MyRow->WaveMode;
-		HitPoint        =   MyRow->HitPoint; // memorizzo i colpi che si possono subire
-		HitMaterial     =   MyRow->HitMaterial;
-		BaseScore		=	MyRow->BaseScore;
+		ExplosionEffect  =   MyRow->ExplosionFX; // copio valore VFX da Data table;
+		WaveMode         =   MyRow->WaveMode;
+		HitPoint         =   MyRow->HitPoint; // memorizzo i colpi che si possono subire
 
-		StandardMaterial = Cast<UMaterial>(MyRow->Mesh->GetMaterial(0));
+		//UE_LOG(LogTemp, Error, TEXT("material row %s"), *(MyRow->HitMaterial).GetName());
+
+		HitMaterial      =   MyRow->HitMaterial;
+		BaseScore		 =	 MyRow->BaseScore;
+
+		StandardMaterial = Cast<UMaterialInstance>(MyRow->Mesh->GetMaterial(0));
 		ResetMaterial();
 
 		switch (MyRow->OrientVector)

@@ -29,8 +29,11 @@ namespace ZaxTables
     {
         static const TArray<FName> Rows
         {
-                TEXT("Striker"), TEXT("Eagle"), TEXT("Bomber"), TEXT("Ambush"),
-                TEXT("Flip"),    TEXT("Killer")
+                TEXT("Striker"), TEXT("Eagle"), TEXT("Bomber")
+                
+                
+              //  TEXT("Ambush"),
+              //  TEXT("Flip"),    TEXT("Killer")
                 
                 //, TEXT("Destroyer"), TEXT("XX"),
                // TEXT("YY"),      TEXT("ZZ")
@@ -92,8 +95,8 @@ private:
 
     /* Cache degli asset gia' caricati (TObjectPtr => referenziati dal GC,
        quindi vivi per tutta la sessione di gioco) */
-    UPROPERTY()
-    TMap<FSoftObjectPath, TObjectPtr<UObject>> CachedAssets;
+   // UPROPERTY()
+   // TMap<FSoftObjectPath, TObjectPtr<UObject>> CachedAssets;
 
 public:
 

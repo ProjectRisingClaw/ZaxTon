@@ -86,7 +86,8 @@ struct FEnemyTableRaw : public FTableRowBase
 	uint8 HitPoint{ 1 };
 
 	UPROPERTY(EditAnyWhere, BlueprintReadOnly)
-	UMaterial* HitMaterial{ nullptr };
+	TObjectPtr <UMaterialInstance> HitMaterial{ nullptr };
+
 
 	UPROPERTY(EditAnyWhere, BlueprintReadOnly)
 	int BaseScore{ 100 };

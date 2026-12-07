@@ -81,9 +81,11 @@ class ZAXTON_API ABaseFoe : public AActor
 	// Vita dei nemici
 	uint8 HitPoint{ 1 };
 
-	TObjectPtr <UMaterial>HitMaterial{ nullptr };
-	TObjectPtr <UMaterial> StandardMaterial{ nullptr };
-
+	UPROPERTY()
+	TObjectPtr <UMaterialInstance> HitMaterial{ nullptr };
+	UPROPERTY()
+	TObjectPtr <UMaterialInstance> StandardMaterial{ nullptr };
+	UPROPERTY()
 	TObjectPtr <UMaterialInstanceDynamic> HitDynamic{ nullptr };
 
 	FTimerHandle TempTimer;
