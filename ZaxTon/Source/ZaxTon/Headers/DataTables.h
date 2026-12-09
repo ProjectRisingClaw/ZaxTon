@@ -20,6 +20,10 @@ struct FEnemyTableRaw : public FTableRowBase
 	UStaticMesh*    Mesh{ nullptr };
 
 	UPROPERTY(EditAnyWhere, BlueprintReadOnly)
+	UStaticMesh*    Part{ nullptr };
+
+
+	UPROPERTY(EditAnyWhere, BlueprintReadOnly)
 	UNiagaraSystem* ExplosionFX{ nullptr };
 
 	UPROPERTY(EditAnyWhere, BlueprintReadOnly)

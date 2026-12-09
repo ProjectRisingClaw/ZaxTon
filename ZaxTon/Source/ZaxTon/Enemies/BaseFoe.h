@@ -12,6 +12,10 @@ class AZaxMode;
 class APCamera;
 class AEBullet;
 
+
+//DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnFire, float, Value);
+
+
 UCLASS()
 class ZAXTON_API ABaseFoe : public AActor
 {
@@ -25,8 +29,17 @@ class ZAXTON_API ABaseFoe : public AActor
 	TObjectPtr <UStaticMeshComponent> Body{ nullptr };
 	//UStaticMeshComponent* Body = nullptr;
 
+	//UPROPERTY(VisibleAnyWhere)
+	//TArray<TObjectPtr<UStaticMeshComponent>> ExtraMesh;
+
+	UPROPERTY(VisibleAnyWhere)
+	TObjectPtr <class UZaxMesh> Item{ nullptr };
+
+
+	UPROPERTY(VisibleAnyWhere)
 	TObjectPtr <USphereComponent> Collision{ nullptr };
-	
+
+	UPROPERTY(VisibleAnyWhere)
 	TObjectPtr <UNiagaraSystem> ExplosionEffect;
 
 	float Vel{ 300.f };
@@ -35,7 +48,7 @@ class ZAXTON_API ABaseFoe : public AActor
 	TObjectPtr <UDataTable> MyDT{ nullptr };
 
 	// puntatore dove memorizzare un riferimento alla camera in gioco
-	TObjectPtr <APCamera> MyCamera{ nullptr };
+	TObjectPtr <APCamera>   MyCamera{ nullptr };
 
 	EWaveMode  WaveMode{ EWaveMode::EWM_Straight };
 
@@ -98,7 +111,13 @@ class ZAXTON_API ABaseFoe : public AActor
 	TObjectPtr <AEBullet> LastBullet{ nullptr };
 
 	int BaseScore;
+
 public:	
+
+	// delegato per 
+//	UPROPERTY(BlueprintAssignable, Category = "MyEvents")
+//	FOnFire OnFire;
+
 
 	FORCEINLINE void SetCustom3(float NewVal) { Customf3 = NewVal; };
 

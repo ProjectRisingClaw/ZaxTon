@@ -44,9 +44,7 @@ void AFuel::Tick(float DeltaTime)
 
 	//SetActorRelativeRotation(GetActorRotation() + FRotator(.0, 1, .0) * DeltaTime * 100.f);
 
-	SetActorRotation(GetActorRotation()+ RotDirection*DeltaTime);
-
-
+	SetActorRotation(GetActorRotation() + RotDirection*DeltaTime);
 	SetActorLocation(GetActorLocation() + StartAngle.Vector() * 180 * DeltaTime);
 
 	StartAngle.Yaw += 45 * DeltaTime;
@@ -61,13 +59,16 @@ void AFuel::Tick(float DeltaTime)
 void AFuel::Activate(FVector Posizione)
 {
 	SetActorLocation(Posizione);
+
+	PrimaryActorTick.bCanEverTick = true;
+
 	Body->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
 	Body->SetHiddenInGame(false);
 	MyGM->InUseFuel.AddUnique(this);
-	GetWorld()->GetTimerManager().SetTimer(FtimerHandleRespawn, this, &AFuel::DeActivate, 8.f, false);
+	GetWorld()->GetTimerManager().SetTimer(FtimerHandleRespawn, this, &AFuel::DeActivate, 9.f, false);
 
-	StartAngle   = FRotator(0, FMath::RandRange(0, 360), 0);
-	RotDirection = FRotator(0,FMath::RandRange(0, 360),0);
+	StartAngle   = FRotator(0,FMath::RandRange(0,360),0);
+	RotDirection = FRotator(0,FMath::RandRange(0,360),0);
 
 	SetActorRotation(FRotator(FMath::RandRange(0, 360), FMath::RandRange(0, 360), FMath::RandRange(0, 360)));
 
@@ -78,7 +79,7 @@ void AFuel::DeActivate()
 	SetActorLocation(FVector(0, 0, 100));
 	Body->SetHiddenInGame(true);
 	Body->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-
+	PrimaryActorTick.bCanEverTick = false;
 	// mi inserisco tra i disponibil
 	if (MyGM)
 	{

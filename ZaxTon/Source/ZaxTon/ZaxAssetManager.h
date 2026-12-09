@@ -29,7 +29,7 @@ namespace ZaxTables
     {
         static const TArray<FName> Rows
         {
-                TEXT("Striker"), TEXT("Eagle"), TEXT("Bomber")
+                TEXT("Striker"), TEXT("Eagle"), TEXT("Bomber"), TEXT("Lobster")
                 
                 
               //  TEXT("Ambush"),

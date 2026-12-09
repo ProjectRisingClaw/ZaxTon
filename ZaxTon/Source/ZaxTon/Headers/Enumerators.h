@@ -11,7 +11,7 @@ enum class EEnemyType : uint8
 	EET_Ambush    UMETA(DisplayName = "Ambush"),
 	EET_Flip      UMETA(DisplayName = "Flip"),
 	EET_Killer    UMETA(DisplayName = "Killer"),
-	EET_Destroyer UMETA(DisplayName = "Destroyer"),
+	EET_Lobster   UMETA(DisplayName = "Lobster"),
 	EET_MAX       UMETA(DisplayName = "MAX")
 
 };

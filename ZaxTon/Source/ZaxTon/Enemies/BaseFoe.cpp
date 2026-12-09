@@ -4,14 +4,15 @@
 #include "BaseFoe.h"
 #include "Components/SphereComponent.h"
 #include "NiagaraFunctionLibrary.h" // per spawn di niagara system
+#include "EngineUtils.h"
 #include "ZaxTon/ZaxMode.h" 
 #include "ZaxTon/Effects/Explosion.h"
 #include "ZaxTon/Player/PCamera.h"
 #include "Fuel.h"
-#include "EngineUtils.h"
 #include "EBullet.h"
 #include "ZaxTon/ZaxTon.h"
 #include "ZaxTon/ZaxInstance.h" 
+#include "ZaxTon/Components/ZaxMesh.h"
 
 // Sets default values
 ABaseFoe::ABaseFoe()
@@ -31,6 +32,12 @@ ABaseFoe::ABaseFoe()
 	Body = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Body"));
 	Body->SetupAttachment(Collision);
 
+	MyDT = nullptr;
+
+	// Item è una mesh extra che può essere utilizzata in svariate maniere
+	// (rotazione come elica oppure come elemento "rinculo" su azione di fuoco
+	Item = CreateDefaultSubobject<UZaxMesh>(TEXT("Item"));
+	Item->SetupAttachment(Body);
 	// path della DataTable  per i nemici
 	//auto Path = TEXT("/Game/DataTables/BPEnemyTable");
 
@@ -49,6 +56,8 @@ void ABaseFoe::PostInitializeComponents()
 {
 	Super::PostInitializeComponents();
 
+	UE_LOG(LogTemp, Error, TEXT("Post Initialize %s"), *GetName());
+
 	if (!MyDT)
 	{
 		//MyDT = UZaxAssetManager::Get()->LoadAsset<UDataTable>(UZaxAssetManager::DTEnemyPath);
@@ -66,7 +75,7 @@ void ABaseFoe::PostInitializeComponents()
 	// vado a trovare la riga che mi interessa sulla DT (default "Striker")
 
 
-	FEnemyTableRaw* MyRow{ MyDT->FindRow<FEnemyTableRaw>(FName("Striker"),TEXT("Context")) };
+	/*FEnemyTableRaw* MyRow{MyDT->FindRow<FEnemyTableRaw>(FName("Striker"),TEXT("Context"))};
 
 	// path dell'asset
 	if (MyRow && MyRow->Mesh)
@@ -81,7 +90,7 @@ void ABaseFoe::PostInitializeComponents()
 	else
 	{
 		UE_LOG(LogTemp, Error, TEXT(" no mesh "));
-	}
+	}   */
 
 	
 }
@@ -95,6 +104,143 @@ void ABaseFoe::BeginPlay()
 	for (TActorIterator<APCamera> CamList(GetWorld()); CamList; ++CamList)
 	{ MyCamera = *CamList; }
 }
+
+
+
+// 
+void ABaseFoe::Activate(FVector SpawnLocation, FRotator SpawnRotation, FName NewType)
+{
+	//PrimaryActorTick.bCanEverTick = true;
+	StartLocation = SpawnLocation; // salvo locazione al momento di essere attivato
+	SetActorLocation(SpawnLocation);
+	SetActorRotation(SpawnRotation);
+
+
+	SubState = 0; // se serve gestire dei sotto stati, azzero l'indice dello switch interno 
+	// carico dati dalla DT
+	FEnemyTableRaw* MyRow{ MyDT->FindRow<FEnemyTableRaw>(NewType,TEXT("Context")) };
+
+	if (MyRow)
+	{
+		Body->SetStaticMesh(MyRow->Mesh);     // copio valore della mesh da DT
+		ExplosionEffect = MyRow->ExplosionFX; // copio valore VFX da Data table;
+		WaveMode = MyRow->WaveMode;
+		HitPoint = MyRow->HitPoint; // memorizzo i colpi che si possono subire
+
+		//UE_LOG(LogTemp, Error, TEXT("material row %s"), *(MyRow->HitMaterial).GetName());
+
+		if (MyRow->Part)  // nel caso in cui abbiamo un componente extra
+		{
+			//	FAttachmentTransformRules::SnapToTargetNotIncludingScale,
+
+			Item->AttachToComponent(
+				Body,
+				FAttachmentTransformRules::SnapToTargetIncludingScale,
+				TEXT("Connector")
+			);
+
+			Item->SetStaticMesh(MyRow->Part);
+		}
+		else
+		{
+			Item->SetStaticMesh(nullptr);
+		}
+
+
+		HitMaterial = MyRow->HitMaterial;
+		BaseScore   = MyRow->BaseScore;
+
+		Body->SetRelativeScale3D(FVector(MyRow->Scale));
+		Body->CastShadow = false;
+
+		Collision->SetSphereRadius(MyRow->CollisionRadius);
+		Collision->SetHiddenInGame(!SHOW_COLLISION);
+
+
+		StandardMaterial = Cast<UMaterialInstance>(MyRow->Mesh->GetMaterial(0));
+		ResetMaterial();
+
+		switch (MyRow->OrientVector)
+		{
+		case EOrientVector::EOV_Forward: LoopAxis = GetActorForwardVector();  break;
+		case EOrientVector::EOV_Right:   LoopAxis = GetActorRightVector();    break;
+		case EOrientVector::EOV_Up:      LoopAxis = GetActorUpVector();       break;
+		}
+
+		LoopAxis.Normalize();
+		// a seconda del tipo di ondata inzializo i due valori custom
+		// in maniera differente
+		switch (WaveMode)
+		{
+		case EWaveMode::EWM_Straight: break;
+
+		case EWaveMode::EWM_Sinus:
+			Customf1 = MyRow->SinusAmp;
+			Customf2 = MyRow->Frequenza;
+			//Customf3 = 0; // inizializzo i gradi a zero
+			break;
+
+		case EWaveMode::EWM_Wait:
+			Customf1  = MyRow->CamDistance;
+			Customf2  = MyRow->EnemyDelay;
+			Customui1 = MyRow->BulletNumber; // numero di colpi da sparare
+			Customf3  = MyRow->BulletDelay;  //tempo tra un colpo e l'altro
+			break;
+
+		case EWaveMode::EWM_Back:
+			Customf1    = MyRow->CamDistance;
+			Customf2    = MyRow->CameraOffset;
+			Customf3    = MyRow->AngleAmp;
+			Customf4    = MyRow->RotationSpeed;
+			Customui1   = MyRow->BulletNumber; // numero di colpi da sparare se si hanno
+			bCustomBool = MyRow->bMoveWhileRotating;
+			break;
+
+
+		case EWaveMode::EWM_Spin:
+			Customf1 = MyRow->CamDistance;
+			Customf2 = MyRow->EnemyDelay;
+			Customf3 = MyRow->BulletDelay;
+			Customf4 = MyRow->RotationSpeed;
+			break;
+		}
+
+		// il proiettile lo setto in ogni caso per tutti
+		// se non viene usato no nsuccede nulla
+		switch (MyRow->BulletKind)
+		{
+		case EBulletKind::EBK_Normal: BulletName = "NormalBullet"; break;
+		case EBulletKind::EBK_Laser:  BulletName = "LaserBullet";  break;
+		case EBulletKind::EBK_Follow:   break;
+		case EBulletKind::EBK_Spiral:   break;
+		case EBulletKind::EBK_Spread: BulletName = "SpreadBullet"; break;
+		case EBulletKind::EBK_Speed:  BulletName = "SpeedBullet";  break;
+			//case EBulletKind::EBK_: BulletName = "SpreadBullet"; break;
+		}
+
+
+
+	}
+	//
+
+	// disattivo collisione proiettile 
+	Collision->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+
+	// nascondo grafica del proiettile
+	Body->SetHiddenInGame(false);
+	// posiziono l'oggetto in una zona lontana da quella di azione
+
+	//Durata = 1.5; // ripristino durata proiettile
+
+}
+
+
+
+
+
+
+
+
 
 
 bool ABaseFoe::Hitted(uint8 PlayerDamage)
@@ -143,6 +289,12 @@ bool ABaseFoe::Hitted(uint8 PlayerDamage)
 	}
 	else return false;
 }
+
+
+
+
+
+
 
 
 // chiamato dal game mode per aggiornare la posizione con un solo tick
@@ -500,111 +652,7 @@ void ABaseFoe::FireBullet()
 }
 
 
-// 
-void ABaseFoe::Activate(FVector SpawnLocation, FRotator SpawnRotation, FName NewType)
-{
-	//PrimaryActorTick.bCanEverTick = true;
-	StartLocation = SpawnLocation; // salvo locazione al momento di essere attivato
-	SetActorLocation(SpawnLocation);
-	SetActorRotation(SpawnRotation);
 
-
-	SubState = 0; // se serve gestire dei sotto stati, azzero l'indice dello switch interno 
-	// carico dati dalla DT
-	FEnemyTableRaw* MyRow{ MyDT->FindRow<FEnemyTableRaw>(NewType,TEXT("Context")) };
-
-	if (MyRow)
-	{
-		Body->SetStaticMesh(MyRow->Mesh);     // copio valore della mesh da DT
-		ExplosionEffect  =   MyRow->ExplosionFX; // copio valore VFX da Data table;
-		WaveMode         =   MyRow->WaveMode;
-		HitPoint         =   MyRow->HitPoint; // memorizzo i colpi che si possono subire
-
-		//UE_LOG(LogTemp, Error, TEXT("material row %s"), *(MyRow->HitMaterial).GetName());
-
-		HitMaterial      =   MyRow->HitMaterial;
-		BaseScore		 =	 MyRow->BaseScore;
-
-		StandardMaterial = Cast<UMaterialInstance>(MyRow->Mesh->GetMaterial(0));
-		ResetMaterial();
-
-		switch (MyRow->OrientVector)
-				{
-				case EOrientVector::EOV_Forward: LoopAxis   = GetActorForwardVector();  break;
-				case EOrientVector::EOV_Right:   LoopAxis   = GetActorRightVector();    break;
-				case EOrientVector::EOV_Up:      LoopAxis   = GetActorUpVector();       break;			
-				}
-
-		LoopAxis.Normalize();
-		// a seconda del tipo di ondata inzializo i due valori custom
-		// in maniera differente
-		switch (WaveMode)
-		{
-		case EWaveMode::EWM_Straight: break;
-
-		case EWaveMode::EWM_Sinus:
-    	Customf1 = MyRow->SinusAmp;
-		Customf2 = MyRow->Frequenza;
-		//Customf3 = 0; // inizializzo i gradi a zero
-		break;
-
-		case EWaveMode::EWM_Wait:
-		Customf1 = MyRow->CamDistance;
-		Customf2 = MyRow->EnemyDelay;
-
-		Customui1 = MyRow->BulletNumber; // numero di colpi da sparare
-		Customf3  = MyRow->BulletDelay;  //tempo tra un colpo e l'altro
-
-		break;
-
-		case EWaveMode::EWM_Back:
-		Customf1    = MyRow->CamDistance;
-		Customf2    = MyRow->CameraOffset;  
-		Customf3    = MyRow->AngleAmp;
-		Customf4    = MyRow->RotationSpeed;
-
-		Customui1   = MyRow->BulletNumber; // numero di colpi da sparare se si hanno
-
-		bCustomBool = MyRow->bMoveWhileRotating;
-		break;
-
-
-		case EWaveMode::EWM_Spin:
-			Customf1 = MyRow->CamDistance;
-			Customf2 = MyRow->EnemyDelay;
-			Customf3 = MyRow->BulletDelay;
-			Customf4 = MyRow->RotationSpeed;
-	    break;
-		}
-
-		// il proiettile lo setto in ogni caso per tutti
-		// se non viene usato no nsuccede nulla
-		switch (MyRow->BulletKind)
-		{
-		case EBulletKind::EBK_Normal: BulletName = "NormalBullet"; break;
-		case EBulletKind::EBK_Laser:  BulletName = "LaserBullet";  break;
-		case EBulletKind::EBK_Follow:   break;
-		case EBulletKind::EBK_Spiral:   break;
-		case EBulletKind::EBK_Spread: BulletName = "SpreadBullet"; break;
-		case EBulletKind::EBK_Speed:  BulletName = "SpeedBullet";  break;
-			//case EBulletKind::EBK_: BulletName = "SpreadBullet"; break;
-		}
-
-
-
-	}
-	//
-
-	// disattivo collisione proiettile 
-	Collision->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
-	
-	// nascondo grafica del proiettile
-	Body->SetHiddenInGame(false);
-	// posiziono l'oggetto in una zona lontana da quella di azione
-
-	//Durata = 1.5; // ripristino durata proiettile
-
-}
 
 void ABaseFoe::SpawnDieEffect()
 {

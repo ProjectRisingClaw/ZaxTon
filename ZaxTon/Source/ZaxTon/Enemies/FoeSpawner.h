@@ -43,7 +43,7 @@ public:
 	EEnemyType EnemyType{ EEnemyType::EET_Striker };
 
 
-	FName TipiNemici[10]{ "Striker","Eagle","Bomber","Ambush","Flip","Killer","Destroyer","XX","YY","ZZ" };
+	FName TipiNemici[10]{ "Striker","Eagle","Bomber","Ambush","Flip","Killer","Lobster","XX","YY","ZZ" };
 
 
 	UFUNCTION()
