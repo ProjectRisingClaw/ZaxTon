@@ -78,6 +78,8 @@ void AFoeSpawner::Overlap(UPrimitiveComponent* OverlappedComponent, AActor* Othe
 		}
 	}
 
+	Destroy();
+
 }
 
 
@@ -120,7 +122,7 @@ void AFoeSpawner::EndOverlap(UPrimitiveComponent* OverlappedComponent, AActor* O
 		}
 	}
 
-
+	Destroy();
 
 }
 

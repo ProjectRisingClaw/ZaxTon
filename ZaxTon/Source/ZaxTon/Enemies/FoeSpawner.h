@@ -7,16 +7,20 @@
 #include "ZaxTon/Headers/Enumerators.h"
 #include "FoeSpawner.generated.h"
 
+class AZaxMode;
+class USphereComponent;
+class UArrowComponent;
+
 UCLASS()
 class ZAXTON_API AFoeSpawner : public AActor
 {
 	GENERATED_BODY()
 	
 	UPROPERTY(VisibleAnyWhere)
-	class USphereComponent* SpawnPoint{ nullptr };
+	TObjectPtr <USphereComponent> SpawnPoint{ nullptr };
 	
 	UPROPERTY(VisibleAnyWhere)
-	class UArrowComponent* Direction{ nullptr };
+	TObjectPtr <UArrowComponent> Direction{ nullptr };
 
 public:	
 	// Sets default values for this actor's properties
@@ -60,7 +64,8 @@ protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 
-	class AZaxMode* MyGameMode;
+	UPROPERTY()
+	TObjectPtr <AZaxMode> MyGameMode;
 
 // Called every frame
 //	virtual void Tick(float DeltaTime) override;

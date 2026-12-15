@@ -10,7 +10,7 @@
 AFuel::AFuel()
 {
 	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
-	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bCanEverTick = false;
 
 	Body = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Body"));
 	SetRootComponent(Body);
@@ -62,6 +62,7 @@ void AFuel::Activate(FVector Posizione)
 
 	PrimaryActorTick.bCanEverTick = true;
 
+	SetActorTickEnabled(true);
 	Body->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
 	Body->SetHiddenInGame(false);
 	MyGM->InUseFuel.AddUnique(this);
@@ -79,11 +80,12 @@ void AFuel::DeActivate()
 	SetActorLocation(FVector(0, 0, 100));
 	Body->SetHiddenInGame(true);
 	Body->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+	SetActorTickEnabled(false);
 	PrimaryActorTick.bCanEverTick = false;
 	// mi inserisco tra i disponibil
 	if (MyGM)
 	{
-
 		MyGM->InUseFuel.Remove(this); // remove toglie un elemento da un array, se lo trova
 		MyGM->AvailableFuel.AddUnique(this);
 	}

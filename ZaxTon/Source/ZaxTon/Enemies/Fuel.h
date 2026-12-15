@@ -18,7 +18,8 @@ class ZAXTON_API AFuel : public AActor
 
 	FTimerHandle FtimerHandleRespawn;
 
-	UStaticMeshComponent* Body{ nullptr };
+	UPROPERTY()
+	TObjectPtr<UStaticMeshComponent> Body{ nullptr };
 
 
 public:
@@ -32,7 +33,9 @@ protected:
 public:
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
-	AZaxMode* MyGM{ nullptr };
+
+	UPROPERTY()
+	TObjectPtr <AZaxMode> MyGM{ nullptr };
 
 
 	FRotator StartAngle;

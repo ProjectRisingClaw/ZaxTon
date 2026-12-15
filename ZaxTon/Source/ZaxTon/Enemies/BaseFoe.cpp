@@ -56,7 +56,7 @@ void ABaseFoe::PostInitializeComponents()
 {
 	Super::PostInitializeComponents();
 
-	UE_LOG(LogTemp, Error, TEXT("Post Initialize %s"), *GetName());
+	//UE_LOG(LogTemp, Error, TEXT("Post Initialize %s"), *GetName());
 
 	if (!MyDT)
 	{
