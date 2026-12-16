@@ -726,6 +726,11 @@ void ABaseFoe::DeActivate()
 }
 
 
+ABaseFoe::~ABaseFoe()
+{
+//	UE_LOG(LogTemp, Warning, TEXT("Destroyed %s"), *GetName());
+}
+
 void ABaseFoe::ResetMaterial()
 {
 	if (StandardMaterial)

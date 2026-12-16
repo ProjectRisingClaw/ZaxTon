@@ -44,7 +44,6 @@ void AZaxMode::BeginPlay()
 		   // UE_LOG(LogTemp, Error, TEXT("Size %i"), Available.Num());
 		}
 		//Available.AddUnique(bull); // inserisco in array dei disponibili.
-
 		AExplosion* Effect{ GetWorld()->SpawnActor<AExplosion>(AExplosion::StaticClass()) };
 
 		if (Effect)
@@ -85,20 +84,42 @@ void AZaxMode::Tick(float DeltaTime)
 
 	//aggiorno posizioni per i nemici
 	for (int i = 0; i < InUse.Num(); i++)
-	{
+	    {
 		InUse[i]->UpdateLoc(DeltaTime);
-	}
+    	}
 
 	// agiorno posizioni proiettili nemici
 	for (int i = 0; i < InUseEBullet.Num(); i++)
-	{
+	    {
 		InUseEBullet[i]->UpdateLoc(DeltaTime);
-	}
+	    }
 
-	if (MultiplyScore > 1) {
+	if (MultiplyScore > 1) 
+	    {
 		TimerMultiply += DeltaTime;
-
 		if (TimerMultiply >= 0.5) MultiplyScore = 1;
-	}
+	    }
+
 }
 
+
+
+void AZaxMode::EndPlay(const EEndPlayReason::Type Reason)
+{
+	auto DestroyAll = [](auto& Arr)
+		{
+		for (TObjectPtr<AActor> a : Arr) if (a && !a->IsPendingKillPending()) a->Destroy(); 	
+		};
+	
+
+	UE_LOG(LogTemp, Error, TEXT("CALL END PLAY"));
+
+	DestroyAll(AvailableFuel);
+	DestroyAll(InUseFuel);
+	//DestroyAll(BulletPool);  DestroyAll(EnemyBulletPool);
+	//DestroyAll(FoePool);     DestroyAll(FuelPool);   DestroyAll(PowerupPool);
+	// ... anche ExplosionPool / EffectPool se esistono
+	//BulletPool.Reset(); /* ...reset di tutte le altre... */
+	Super::EndPlay(Reason);
+
+}

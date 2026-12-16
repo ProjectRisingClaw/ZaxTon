@@ -24,6 +24,8 @@ public:
 	
     virtual void Tick(float DeltaTime) override;
 
+    virtual void EndPlay(const EEndPlayReason::Type Reason);
+
 	// gestione di pool per spawn proiettili
 
     UPROPERTY()
@@ -34,13 +36,13 @@ public:
 	//virtual void StartPlay() override;
 	// array per actor con Niagaracomponent.
     UPROPERTY()
-	TArray< TObjectPtr<AExplosion>> AvailableEffects;
+	TArray<TObjectPtr<AExplosion>> AvailableEffects;
 
     UPROPERTY()
     TArray<TObjectPtr<AFuel>> InUseFuel;
 
     UPROPERTY()
-    TArray<TObjectPtr<AFuel>> AvailableFuel;
+    TArray<TObjectPtr<AFuel>>    AvailableFuel;
 
     UPROPERTY()
     TArray<TObjectPtr<AEBullet>> AvailableEBullet; // proiettili disponibili per i nemici
@@ -89,14 +91,19 @@ public:
     TObjectPtr <APCamera> MyCamera;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
-    int PlayerScore{ 0 };
+    int   PlayerScore{ 0 };
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
-    int MultiplyScore{ 1 };
+    int   MultiplyScore{ 1 };
 
     UPROPERTY()
     int   MaxMultiplyScore{ 10 };
 
     UPROPERTY()
     float TimerMultiply{ 0.f };
+
+
+
+
+
 };

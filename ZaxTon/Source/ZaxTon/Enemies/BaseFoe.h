@@ -21,6 +21,10 @@ class ZAXTON_API ABaseFoe : public AActor
 {
 	GENERATED_BODY()
 	
+
+
+	
+
 	// puntatori vuoti per i componenti da aggiungere
 	// un solo putatore creato non vuol dire
 	// avere il componente, è solo il contenitore
@@ -113,6 +117,8 @@ class ZAXTON_API ABaseFoe : public AActor
 	int BaseScore;
 
 public:	
+
+	~ABaseFoe();
 
 	// delegato per 
 //	UPROPERTY(BlueprintAssignable, Category = "MyEvents")
