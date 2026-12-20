@@ -69,10 +69,10 @@ class ZAXTON_API APShip : public APawn
 
 
 	UPROPERTY(EditAnyWhere) // limite di distanza DX SX con la camera 
-	float XLimit{ 1550.f };
+	float XLimit{ 1460.f };
 
 	UPROPERTY(EditAnyWhere) // limite di distanza avanti indietro dalla camera 
-	float YLimit{ 760.f };
+	float YLimit{ 700.f };
 
 	// vera se il fuco è attivo
 	bool  bFireOn{ false };

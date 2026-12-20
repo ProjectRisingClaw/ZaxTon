@@ -78,6 +78,7 @@ void APShip::OverlapShield(UPrimitiveComponent* OverlappedComponent, AActor* Oth
 	//UE_LOG(LogTemp, Error, TEXT("SUCA SPECIALE"));
 
 	if (Cast<AEBullet>(OtherActor)) {
+
 		AEBullet* EnemyBullet{ Cast<AEBullet>(OtherActor) };
 
 		auto Path = TEXT("/Game/DataTables/BPPlayerTable.BPPlayerTable");
@@ -374,30 +375,17 @@ void APShip::ManageMove(float DeltaTime)
 
 	FVector Direction{ front,left,0 };
 	Direction.Normalize(); // normalizzo il vettore portandol oa dimensione 1
-
-
 	
 	if (left < -0.05)
-	{
-		//if (MyRoll > -30) MyRoll -= 60 * DeltaTime;
-		MyRoll = FMath::FInterpTo(MyRoll, -30, DeltaTime, 20);
-	}
+	{ MyRoll = FMath::FInterpTo(MyRoll,-30,DeltaTime, 20);}
 	else if (left > 0.05)
-	{
-		//if (MyRoll < 30) MyRoll += 60 * DeltaTime;
-		MyRoll = FMath::FInterpTo(MyRoll, 30, DeltaTime, 20);
-	}
+	{ MyRoll = FMath::FInterpTo(MyRoll, 30,DeltaTime, 20);}
 	else
-	{
-		MyRoll = FMath::FInterpTo(MyRoll, 0, DeltaTime, 20);
-
-
-	}
+	{ MyRoll = FMath::FInterpTo(MyRoll,  0,DeltaTime, 20);}
 
 	FRotator Rot = GetActorRotation();
 	Rot.Roll     = MyRoll;
 	SetActorRotation(Rot);
-
 
 	// non baso più la posizione della nave su la propria locazione 
 	//+  (Direction * Vel * DeltaTime), ma utilizzo questi valori
