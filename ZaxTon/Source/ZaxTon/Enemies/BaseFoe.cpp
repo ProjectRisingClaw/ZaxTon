@@ -32,6 +32,9 @@ ABaseFoe::ABaseFoe()
 	Body = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Body"));
 	Body->SetupAttachment(Collision);
 
+	Body->bRenderCustomDepth = true;
+	Body->CustomDepthStencilValue = 50;
+
 	MyDT = nullptr;
 
 	// Item è una mesh extra che può essere utilizzata in svariate maniere

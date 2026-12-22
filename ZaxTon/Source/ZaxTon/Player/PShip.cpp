@@ -81,9 +81,9 @@ void APShip::OverlapShield(UPrimitiveComponent* OverlappedComponent, AActor* Oth
 
 		AEBullet* EnemyBullet{ Cast<AEBullet>(OtherActor) };
 
-		auto Path = TEXT("/Game/DataTables/BPPlayerTable.BPPlayerTable");
+		//auto Path = TEXT("/Game/DataTables/BPPlayerTable.BPPlayerTable");
 
-		MyDT = LoadObject<UDataTable>(nullptr, Path);
+		//MyDT = LoadObject<UDataTable>(nullptr, Path);
 
 		FPlayerTableRaw* MyRow{ MyDT->FindRow<FPlayerTableRaw>(FName("PlayerA"),TEXT("Context")) };
 
@@ -107,7 +107,6 @@ APShip::APShip()
 	Collision->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
 	//Collision->SetCollisionObjectType(ECC_WorldDynamic); // o quello che usi
 	Collision->SetCollisionResponseToAllChannels(ECR_Ignore); // parti da zero
-
 	// per subire un line tracing il canale corrispondente va su block
 	Collision->SetCollisionResponseToChannel(ECC_PLAYER_TRACE, ECR_Block);
 	// in overlap l'object type "nemico"
@@ -115,8 +114,7 @@ APShip::APShip()
 	// mi inserisco nella lista oggetti di tipo player
 	Collision->SetCollisionObjectType(ECC_PLAYER_OBJ);
 
-	//Collision->SetCollisionResponseToChannel(ECC_PLAYER,ECollisionResponse::ECR_Block);
-	
+	//Collision->SetCollisionResponseToChannel(ECC_PLAYER,ECollisionResponse::ECR_Block);	
 
 	Body = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Body"));
 	Body->SetupAttachment(Collision);
@@ -130,6 +128,7 @@ APShip::APShip()
 		Path));
 
 	if (MyShieldMesh) {
+
 		ShieldMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Shield Mesh"));
 		ShieldMesh->SetupAttachment(Collision);
 		ShieldMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -142,34 +141,7 @@ APShip::APShip()
 
 	ShieldMesh->OnComponentBeginOverlap.AddDynamic(this, &APShip::OverlapShield);
 
-	Path = TEXT("/Game/DataTables/BPPlayerTable.BPPlayerTable");
-
-	MyDT = LoadObject<UDataTable>(nullptr, Path);
-
-	FPlayerTableRaw* MyRow{ MyDT->FindRow<FPlayerTableRaw>(FName("PlayerA"),TEXT("Context")) };
-
-	if (MyRow) {
-
-		//UE_LOG(LogTemp, Error, TEXT("Entro nella data Table"));
-
-
-		Body->SetStaticMesh(MyRow->Mesh);     // copio valore della mesh da DT
-		ExplosionEffect = MyRow->ExplosionFX;
-		Vel             = MyRow->Vel;
-		Collision->SetSphereRadius(MyRow->CollisionRadius);
-		Collision->SetHiddenInGame(!SHOW_COLLISION);
-		//Body->SetStaticMesh(MyMesh);
-		Body->SetRelativeScale3D(FVector(MyRow->Scale));
-		Body->CastShadow = false;
-		FireRate    = MyRow->FireRateMin;
-		FireRateMin = MyRow->FireRateMin;
-		FireRateMax = MyRow->FireRateMax;
-		//ShieldMaterial = MyRow->ShieldMaterial;
-		ShieldDynamic = ShieldMesh->CreateDynamicMaterialInstance(0, MyRow->ShieldMaterial);
-		ShieldMesh->SetMaterial(0, ShieldDynamic);
-		ShieldDynamic->SetScalarParameterValue("Opacity", OpacityShield);
-	}
-
+	
 	//auto Path = TEXT("StaticMesh'/Game/StarSparrow/Meshes/Examples/SM_StarSparrow01.SM_StarSparrow01'"); // funziona ugualmente ma non più necessario
 	//auto Path = TEXT("/Game/StarSparrow/Meshes/Examples/SM_StarSparrow01");
 	//auto Path = TEXT("SM_StarSparrow01");
@@ -183,25 +155,11 @@ APShip::APShip()
 		//Path));
 
 	
-
 	 // recupero la DT tramite Path
 	// vado a trovare la riga che mi interessa sulla DT
-	
+
 
 	                               // path dell'asset
-	/*if (MyMesh)
-	{
-		Collision->SetSphereRadius(64);
-		Collision->SetHiddenInGame(false); 
-		Body->SetStaticMesh(MyMesh);
-		Body->SetRelativeScale3D(FVector(0.2, 0.2, 0.2));
-		Body->CastShadow = false;
-	}
-	else
-	{
-		UE_LOG(LogTemp, Error, TEXT(" no mesh "));
-	}*/
-	
 	
 }
 
@@ -210,22 +168,48 @@ void APShip::BeginPlay()
 {
 	Super::BeginPlay();
 
+	// cerco asset data table dal path
 	auto Path = TEXT("/Game/DataTables/BPPlayerTable.BPPlayerTable");
 
+	// memorizzo riferimento data table per eventuali usi successivi
 	MyDT = LoadObject<UDataTable>(nullptr, Path);
 
 	FPlayerTableRaw* MyRow{ MyDT->FindRow<FPlayerTableRaw>(FName("PlayerA"),TEXT("Context")) };
-	
-	if (MyRow->HUDWidgetClass)
-	{
-		UUserWidget* HUD = CreateWidget<UUserWidget>(GetWorld()->GetFirstPlayerController(), MyRow->HUDWidgetClass);
 
-		if (HUD)
+	if (MyRow) {
+		//UE_LOG(LogTemp, Error, TEXT("Entro nella data Table"));
+		Body->SetStaticMesh(MyRow->Mesh);     // copio valore della mesh da DT
+		Body->SetRelativeScale3D(FVector(MyRow->Scale));
+		//Body->CastShadow = false;
+		//Body->bRenderCustomDepth = true;
+		//Body->CustomDepthStencilValue = 150;
+		Body->SetCastShadow(false);
+		Body->SetRenderCustomDepth(true);
+		Body->SetCustomDepthStencilValue(150);
+
+
+		ExplosionEffect = MyRow->ExplosionFX;
+		Vel = MyRow->Vel;
+		Collision->SetSphereRadius(MyRow->CollisionRadius);
+		Collision->SetHiddenInGame(!SHOW_COLLISION);
+
+		FireRate    = MyRow->FireRateMin;
+		FireRateMin = MyRow->FireRateMin;
+		FireRateMax = MyRow->FireRateMax;
+
+		ShieldDynamic = ShieldMesh->CreateDynamicMaterialInstance(0, MyRow->ShieldMaterial);
+		ShieldMesh->SetMaterial(0, ShieldDynamic);
+		ShieldDynamic->SetScalarParameterValue("Opacity", OpacityShield);
+
+		if (MyRow->HUDWidgetClass)
 		{
-			HUD->AddToViewport();
+			UUserWidget* HUD = CreateWidget<UUserWidget>(GetWorld()->GetFirstPlayerController(), MyRow->HUDWidgetClass);
+			if (HUD) { HUD->AddToViewport(); }
 		}
 	}
 
+
+	
 	// Verifica subito dopo
 	//UE_LOG(LogTemp, Warning, TEXT("Response dopo set: %d"),
 		//(int32)Collision->GetCollisionResponseToChannel(ECC_PLAYER_TRACE));
@@ -236,7 +220,6 @@ void APShip::BeginPlay()
 	FireRate = 1 / FireRateMin;
 
 	//FireRate = 1 / (FireRateMin + FireRateMax*GetPowerPercent());
-
 
 	Collision->OnComponentBeginOverlap.AddDynamic(this, &APShip::ColpitoFromFOE);
 
@@ -579,7 +562,6 @@ void APShip::HitGeneral()
 	GetWorld()->GetTimerManager().SetTimer(FtimerHandleRespawn, this, &APShip::Respawn, 0.5);
 
 	
-
 }
 
 
