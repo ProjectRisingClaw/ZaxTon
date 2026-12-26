@@ -47,8 +47,10 @@ public:
 	EEnemyType EnemyType{ EEnemyType::EET_Striker };
 
 
-	FName TipiNemici[10]{ "Striker","Eagle","Bomber","Ambush","Flip","Killer","Lobster","XX","YY","ZZ" };
-
+	// list ofnames for the foes (maybe I can straight use the  AssetManager Stuff
+	UPROPERTY()
+	//FName TipiNemici[10]{ "Striker","Eagle","Bomber","Ambush","Flip","Killer","Lobster","XX","YY","ZZ" };
+	FName TipiNemici[10]{ "Striker","Eagle","Bomber","Ambush","Flip","Killer","Lobster" };
 
 	UFUNCTION()
 	void Overlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
@@ -59,6 +61,12 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Spawn")
 	bool bBackAttack{ false };
 
+	// 0 should be in front , 90 horizontal 
+	UPROPERTY(EditAnywhere, Category = "Spawn")
+	float SpawnAngle{ 0 }; 
+
+	//UPROPERTY(EditAnywhere, Category = "Spawn")
+	//bool { false };
 
 protected:
 	// Called when the game starts or when spawned

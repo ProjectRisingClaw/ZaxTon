@@ -39,16 +39,19 @@ public:
 	TArray<TObjectPtr<AExplosion>> AvailableEffects;
 
     UPROPERTY()
-    TArray<TObjectPtr<AFuel>> InUseFuel;
+    TArray<TObjectPtr<AExplosion>> InUseEffects;
 
     UPROPERTY()
-    TArray<TObjectPtr<AFuel>>    AvailableFuel;
+    TArray<TObjectPtr<AFuel>>     InUseFuel;
 
     UPROPERTY()
-    TArray<TObjectPtr<AEBullet>> AvailableEBullet; // proiettili disponibili per i nemici
+    TArray<TObjectPtr<AFuel>>     AvailableFuel;
 
     UPROPERTY()
-    TArray<TObjectPtr<AEBullet>> InUseEBullet;     // proiettili dei nemici in uso
+    TArray<TObjectPtr<AEBullet>>  AvailableEBullet; // proiettili disponibili per i nemici
+
+    UPROPERTY()
+    TArray<TObjectPtr<AEBullet>>  InUseEBullet;     // proiettili dei nemici in uso
 
     // LookupTable sin
    // UPROPERTY()

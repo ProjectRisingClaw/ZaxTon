@@ -42,9 +42,9 @@ APCamera::APCamera()
 
 	TriggerBox = CreateDefaultSubobject<UBoxComponent>(TEXT("TriggerBox"));
 	TriggerBox->SetupAttachment(Body);
-
+	
 	//memorizzo in una variabile il path dell'asset
-	auto Path = TEXT("StaticMesh'/Game/StarSparrow/Meshes/Modules/SM_Parts_StarSparrow_Thruster.SM_Parts_StarSparrow_Thruster'");
+	auto Path = TEXT("StaticMesh'/Game/Import/StarSparrow/Meshes/Modules/SM_Thruster.SM_Thruster'");
 
 	// per sicurezza (ad esempio aver dato un path sbagliato) controllo con un cast
 	// che il puntatore restituito sia effettivamente a StaticMesh
@@ -58,6 +58,7 @@ APCamera::APCamera()
 		// l'oggetto è soltanto il mio punto
 		// di vista non deve essere visibile
 		Body->SetHiddenInGame(true);
+		Body->SetCastShadow(false);
 	}
 
 

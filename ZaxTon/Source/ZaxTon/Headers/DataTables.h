@@ -126,19 +126,22 @@ struct FPlayerTableRaw: public FTableRowBase
 	TSubclassOf<UUserWidget> HUDWidgetClass;
 
 	UPROPERTY(EditAnyWhere, BlueprintReadOnly)
-	float FireRateMin{ 5.f };
+	float FireRateMin{ 5.f };   // vadenza di fuoco base
 
 	UPROPERTY(EditAnyWhere, BlueprintReadOnly)
-	float FireRateMax{ 10.f };
+	float FireRateMax{ 10.f };  // la massima cadenza di fuoco per questo personaggio
 
 	UPROPERTY(EditAnyWhere, BlueprintReadOnly)
-	float AddPowerShield{ 1.f };
+	float AddPowerShield{ 1.f }; // valore durata dello scudo
 
 	UPROPERTY(EditAnyWhere, BlueprintReadOnly)
-	float CollisionRadius{ 54.f };
+	float CollisionRadius{ 54.f }; // raggio di hit
 
-	UPROPERTY(EditAnyWhere, BlueprintReadOnly)
+	UPROPERTY(EditAnyWhere, BlueprintReadOnly) // scale attuale
 	float Scale{ 0.2f };
+
+	UPROPERTY(EditAnyWhere, BlueprintReadOnly)
+	UStaticMesh* ShieldMesh{ nullptr };
 
 };
 

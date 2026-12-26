@@ -112,10 +112,20 @@ void AZaxMode::EndPlay(const EEndPlayReason::Type Reason)
 		};
 	
 
-	UE_LOG(LogTemp, Error, TEXT("CALL END PLAY"));
+	//UE_LOG(LogTemp, Error, TEXT("CALL END PLAY"));
 
 	DestroyAll(AvailableFuel);
 	DestroyAll(InUseFuel);
+
+	DestroyAll(Available);
+	DestroyAll(InUse);
+
+	DestroyAll(AvailableEffects);
+	DestroyAll(InUseEffects);
+
+	DestroyAll(AvailableEBullet);
+	DestroyAll(InUseEBullet);
+
 	//DestroyAll(BulletPool);  DestroyAll(EnemyBulletPool);
 	//DestroyAll(FoePool);     DestroyAll(FuelPool);   DestroyAll(PowerupPool);
 	// ... anche ExplosionPool / EffectPool se esistono

@@ -46,7 +46,7 @@ void AFoeSpawner::Overlap(UPrimitiveComponent* OverlappedComponent, AActor* Othe
 			//UE_LOG(LogTemp, Error, TEXT("Spawn"));
 
 			// disposizioni iniziali per nemici particolari
-			switch (EnemyType)
+			/*switch (EnemyType)
 			{
 
 			case EEnemyType::EET_Killer: // il nemico killer spara e va in spawn in linea orizzontale
@@ -55,24 +55,19 @@ void AFoeSpawner::Overlap(UPrimitiveComponent* OverlappedComponent, AActor* Othe
 				ToSpawn->SetVel(Vel);
 			break;
 
-		   /* case EEnemyType:: // per il nemico B passo i gradi inziali per la sinusoide
-			ToSpawn->Activate(GetActorLocation() - GetActorForwardVector() * (Gap * i), GetActorRotation(), TipiNemici[uint8(EnemyType)]);
-			ToSpawn->SetVel(Vel);
-			ToSpawn->SetCustom3(Phase * i);
-			break;
-
-			case EEnemyType::EET_NemicoC: 
-			case EEnemyType::EET_NemicoD: 
-			ToSpawn->Activate(GetActorLocation() - GetActorRightVector() * (Gap * i), GetActorRotation(), TipiNemici[uint8(EnemyType)]);
-			ToSpawn->SetVel(Vel);
-			break;*/
 
 			default:
 			ToSpawn->Activate(GetActorLocation() - GetActorForwardVector() * (Gap * i), GetActorRotation(), TipiNemici[uint8(EnemyType)]);
 			ToSpawn->SetVel(Vel);
 
-			}
+			}*/
 
+			FRotator ActualRot{ GetActorRotation() };
+			ActualRot.Yaw = ActualRot.Yaw + SpawnAngle;
+
+			ToSpawn->Activate(GetActorLocation() - ActualRot.Vector() * (Gap * i), GetActorRotation(), TipiNemici[uint8(EnemyType)]);
+			ToSpawn->SetVel(Vel);
+			
 			MyGameMode->InUse.AddUnique(ToSpawn);
 
 		}
@@ -102,7 +97,7 @@ void AFoeSpawner::EndOverlap(UPrimitiveComponent* OverlappedComponent, AActor* O
 		{
 
 			// disposizioni iniziali per nemici particolari
-			switch (EnemyType)
+			/*switch (EnemyType)
 			{
 
 			case EEnemyType::EET_Killer: // il nemico killer spara e va in spawn in linea orizzontale
@@ -115,7 +110,13 @@ void AFoeSpawner::EndOverlap(UPrimitiveComponent* OverlappedComponent, AActor* O
 				ToSpawn->Activate(GetActorLocation() - GetActorForwardVector() * (Gap * i), GetActorRotation(), TipiNemici[uint8(EnemyType)]);
 				ToSpawn->SetVel(Vel);
 
-			}
+			}*/
+
+			FRotator ActualRot{ GetActorRotation() };
+			ActualRot.Yaw = ActualRot.Yaw + SpawnAngle;
+
+			ToSpawn->Activate(GetActorLocation() - ActualRot.Vector() * (Gap * -i), GetActorRotation(), TipiNemici[uint8(EnemyType)]);
+			ToSpawn->SetVel(Vel);
 
 			MyGameMode->InUse.AddUnique(ToSpawn);
 

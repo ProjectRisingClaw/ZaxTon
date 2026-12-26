@@ -97,6 +97,8 @@ class ZAXTON_API APShip : public APawn
 	bool  ShieldAnim{ false };
 	float OpacityShield{ 0.f };
 
+	float AddShield{ 1.f }; // quantity of power added when the shield touch some bullet
+
 	//FTimerHandle FireHandle; // nel caso in cui io desideri usare un timer per il fire rate
 	// mi serve un handle per poter spegnere il timer al momento del rilascio
 public:
@@ -104,7 +106,9 @@ public:
 	FORCEINLINE void AddPower(float ToAdd) { PowerUp = (PowerUp + ToAdd) > PowerMax ? PowerMax : PowerUp + ToAdd; };
 	//FORCEINLINE void AddFireRate(float ToAdd) { FireRate = (FireRate + ToAdd) <= FireRateMax ? FireRate + ToAdd : FireRateMax; };
 
-	UFUNCTION(BlueprintPure)
+
+	 // percentuale di potenza, utilizzata sia per sapere se posso usare scudo o multi shoot ma anche per incremento fire rate
+	UFUNCTION(BlueprintPure) 
 	float GetPowerPercent(){ return (PowerUp / PowerMax); };
 
 
