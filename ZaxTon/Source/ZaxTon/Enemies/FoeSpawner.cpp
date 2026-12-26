@@ -42,25 +42,7 @@ void AFoeSpawner::Overlap(UPrimitiveComponent* OverlappedComponent, AActor* Othe
 		ABaseFoe* ToSpawn{ MyGameMode->Available.Pop() };
 
 		if (ToSpawn)
-		{
-			//UE_LOG(LogTemp, Error, TEXT("Spawn"));
-
-			// disposizioni iniziali per nemici particolari
-			/*switch (EnemyType)
-			{
-
-			case EEnemyType::EET_Killer: // il nemico killer spara e va in spawn in linea orizzontale
-			case EEnemyType::EET_Bomber:
-				ToSpawn->Activate(GetActorLocation() - GetActorRightVector() * (Gap * i), GetActorRotation(), TipiNemici[uint8(EnemyType)]);
-				ToSpawn->SetVel(Vel);
-			break;
-
-
-			default:
-			ToSpawn->Activate(GetActorLocation() - GetActorForwardVector() * (Gap * i), GetActorRotation(), TipiNemici[uint8(EnemyType)]);
-			ToSpawn->SetVel(Vel);
-
-			}*/
+		{	
 
 			FRotator ActualRot{ GetActorRotation() };
 			ActualRot.Yaw = ActualRot.Yaw + SpawnAngle;
@@ -95,22 +77,6 @@ void AFoeSpawner::EndOverlap(UPrimitiveComponent* OverlappedComponent, AActor* O
 
 		if (ToSpawn)
 		{
-
-			// disposizioni iniziali per nemici particolari
-			/*switch (EnemyType)
-			{
-
-			case EEnemyType::EET_Killer: // il nemico killer spara e va in spawn in linea orizzontale
-			case EEnemyType::EET_Bomber:
-				ToSpawn->Activate(GetActorLocation() - GetActorRightVector() * (Gap * i), GetActorRotation(), TipiNemici[uint8(EnemyType)]);
-				ToSpawn->SetVel(Vel);
-				break;
-
-			default:
-				ToSpawn->Activate(GetActorLocation() - GetActorForwardVector() * (Gap * i), GetActorRotation(), TipiNemici[uint8(EnemyType)]);
-				ToSpawn->SetVel(Vel);
-
-			}*/
 
 			FRotator ActualRot{ GetActorRotation() };
 			ActualRot.Yaw = ActualRot.Yaw + SpawnAngle;
